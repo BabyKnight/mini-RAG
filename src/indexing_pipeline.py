@@ -8,6 +8,7 @@ The main workflow for the indexing pipeline
 4. Indexing & Storage
 """
 from document_loader.loader import load_document 
+from chunker import split_into_chunks
 
 def start_indexing_pipeline(file=None):
     """
@@ -19,6 +20,9 @@ def start_indexing_pipeline(file=None):
     doc = load_document(file)
 
     # Step 2: Chunking
+    chunks = split_into_chunks(doc, "PARAGRAPH")
+    for i in chunks:
+        print(f">>>{i}<<<")
 
     # Step 3: Embedding
 
