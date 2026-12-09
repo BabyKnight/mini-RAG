@@ -37,12 +37,8 @@
 ## 学习步骤
 
 | 学习步骤 | 关键内容 | 目标 | 状态 |
-
 | :--- | :--- | :--- | :---: |
-
 | ***v1 基础版*** 最小可运行 RAG | Document Loader → Chunking → Embedding → Vector Search → LLM | 理解完整数据流。 | 🚧 |
-
 | ***v2 增强版*** Advanced RAG | 增加 Metadata、Hybrid Search、Reranking、Query Rewrite、Evaluation。 | 提高检索准确率。 | ⏳ |
-
 | ***v3 工程版*** Production RAG | 增加 FastAPI、异步任务、增量索引、权限管理、日志监控、Docker。 | 能够部署并服务真实用户。 | ⏳ |
 
