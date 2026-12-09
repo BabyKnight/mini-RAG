@@ -44,10 +44,13 @@ def main():
         start_indexing_pipeline(args.file)
 
     # start retrieval pipeline
-    if args.retrieval:
+    elif args.retrieval:
         # generate the query if provided
         query = " ".join(args.query)
         start_retrieval_pipeline(query)
+    # Currently, not support default mode without specify -i or -r
+    else:
+        parser.error("Please select exactly one mode by -i / --indexing or -r / --retrieval")
 
 
 if __name__ == "__main__":

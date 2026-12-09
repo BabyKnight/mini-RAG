@@ -1,4 +1,6 @@
-sentence_transformers
 chromadb
 google-genai
+pdfplumber
 python-dotenv
+python-magic
+sentence_transformers
