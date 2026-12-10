@@ -180,3 +180,104 @@ CONFIG_CHUNK_CHAR_OVERLAP = 200
 CONFIG_CHUNK_TOKEN_SIZE = 512
 CONFIG_CHUNK_TOKEN_OVERLAP = 50
 ```
+
+### Embedding（向量化）
+
+什么是Enbedding?
+
+在 RAG 系统中，Embedding（向量嵌入）就是把文本转换成一组数字，也就是 Vector（向量），让计算机能够通过数学计算理解文本之间的语义相似程度。
+
+
+> [!NOTE]
+> Indexing 和 Retrieval 使用的是同一个 Embedding Model。
+
+#### Embedding Model 怎么实现？
+
+不需要自己从零训练一个 Embedding Model。
+
+实际开发中，通常直接使用已经训练好的开源模型。
+
+常见的选择：
+
+| 模型 | 特点 |
+|  --- |  --- |
+| paraphrase-multilingual-MiniLM-L12-v2 | 多语言、轻量，适合入门 |
+| BAAI/bge-small-zh-v1.5 | 中文语义检索 |
+| BAAI/bge-m3 | 多语言，支持多种检索方式 |
+
+#### Embedding Model的选择
+
+第一版先使用：`sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2`
+
+它输出的是 384 维向量。
+
+**原因**：
+
+- 支持中文和英文。
+
+- 模型相对轻量。
+
+- 可以在本地运行。
+
+- 不需要调用付费 API。
+
+- 可以直接通过 Python 调用。
+
+#### paraphrase-multilingual-MiniLM-L12-v2 的使用
+
+- 安装依赖
+
+```pip install sentence-transformers```
+
+
+- 简单的用法
+
+```
+from sentence_transformers import SentenceTransformer
+
+model = SentenceTransformer(
+    "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
+)
+
+sentences = [
+    "Python is a programming language.",
+    "Python is used for software development.",
+    "The weather is sunny today."
+]
+
+embeddings = model.encode(sentences)
+
+print(embeddings.shape)
+```
+
+- 在RAG中的怎么设计？
+
+单独把embedding model作为一个模块，方便以后引入其他的model, 并对外提供统一的接口
+
+主要负责：
+
+1. 加载 Embedding Model。
+
+2. 提供文档批量 Embedding 方法。
+
+3. 提供 Query Embedding 方法。
+
+- 为什么使用了global _model
+
+在embedding module 中使用global _model, 用来加载和初始化model。
+
+因为加载模型比较耗时，而且会占用内存。
+
+第一次调用 get_model() 时才加载模型，之后重复使用同一个模型实例。
+
+- 为什么区分 embed_documents() 和 embed_query()?
+
+因为它们在业务上承担不同职责：
+
+    -- embed_documents()：处理多个文档 Chunk，通常需要批量计算。
+
+    -- embed_query()：处理用户的一条查询。
+
+- 为什么 `normalize_embeddings=True` ？
+
+将向量归一化，使其长度为 1，方便后续进行余弦相似度计算。

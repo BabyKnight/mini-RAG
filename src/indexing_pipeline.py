@@ -9,6 +9,7 @@ The main workflow for the indexing pipeline
 """
 from document_loading.loader import load_document 
 from chunking.chunker import split_into_chunks
+from embedding.embedder import embed_documents
 
 def start_indexing_pipeline(file=None):
     """
@@ -21,10 +22,9 @@ def start_indexing_pipeline(file=None):
 
     # Step 2: Chunking
     chunks = split_into_chunks(doc, "PARAGRAPH")
-    for i in chunks:
-        print(f">>>{i}<<<")
 
     # Step 3: Embedding
+    embeddings = embed_documents(chunks)
 
     # Step 4: Store in Vector Database
 
