@@ -2,6 +2,9 @@
 
 目标：实现一个不依赖于LangChain或者LlamaIndex这样的框架，而是使用熟悉的Python库，来揭开RAG的神秘面纱，更加容易理解RAG的工作原理。
 
+> 先做出一个垃圾来!
+> Do everything roughly first!
+
 ## 学习步骤
 
 | 学习步骤 | 关键内容 | 目标 | 状态 |
