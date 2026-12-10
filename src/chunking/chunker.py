@@ -57,7 +57,7 @@ def chunk_by_paragraph(documents):
 
 separators = ["\n\n", "\n", ". ", " ", ""]
 
-def chunk_by_recursive_character_splitting(documents, separators):
+def chunk_by_recursive_character_splitting(documents, separators=None):
     """
     Chunk according to the Recursive character splitting Strategy
     Priority for Separators:
@@ -70,7 +70,7 @@ def chunk_by_recursive_character_splitting(documents, separators):
     if separators is None:
         separators = ["\n\n", "\n", ". ", " ", ""]
 
-    if not document or not document.strip():
+    if not documents or not documents.strip():
         return []
 
 
@@ -152,14 +152,14 @@ def chunk_by_recursive_character_splitting(documents, separators):
                     total_length -= len(removed)
 
             current.append(split)
-            total_length += split_length
+            total_length += split_len
 
         if current:
             chunks.append("".join(current).strip())
 
         return [chunk for chunk in chunks if chunk]
 
-    return split_recursive(document, separators)
+    return split_recursive(documents, separators)
 
 
 def dummy_chunker(documents):
