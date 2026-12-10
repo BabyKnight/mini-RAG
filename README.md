@@ -281,3 +281,94 @@ print(embeddings.shape)
 - 为什么 `normalize_embeddings=True` ？
 
 将向量归一化，使其长度为 1，方便后续进行余弦相似度计算。
+
+
+### Indexing & Storage（索引和存储）
+
+#### 什么是索引和储存？
+
+把原始文档经过 Chunking 和 Embedding 后，组织成可以被快速检索的数据，并持久化保存起来。
+
+可以先把它理解成：***Indexing 负责构建索引***，***Storage 负责保存和管理索引数据***。
+
+Indexing 不等于 Embedding，也不等于 Storage。
+
+- Embedding：负责把文本变成向量。
+
+- Indexing：负责组织和构建可检索的数据。
+
+- Storage：负责持久化保存这些数据。
+
+#### Indexing 到底做什么？
+
+Indexing 的工作就是把这些数据组织起来，形成统一的索引记录。
+
+```
+index_records = [
+    {
+        "id": "chunk_001",
+        "content": "Python is a programming language.",
+        "embedding": [0.12, 0.35, 0.78, ...],
+        "metadata": {
+            "source": "python_tutorial.pdf",
+            "page": 1
+        }
+    }
+]
+```
+
+实际项目中，每个 Chunk 都应该有唯一 ID。
+
+为什么需要 ID？
+
+因为你可能会遇到以下需求：
+
+1. 新增文档。
+
+2. 更新某个文档。
+
+3. 删除某个文档。
+
+4. 根据文档来源找到对应的所有 Chunk。
+
+5. 防止重复索引。
+
+#### 用什么实现storage ?
+
+这里用最简单的ChromaDB为例，后续有机会再更新FAISS、Qdrant 或 Milvus，Indexer
+
+值得注意的点：
+
+##### PersistentClient
+
+这里使用PersistentClient来将数据持久化到指定目录。
+
+这意味着程序退出后，再次启动仍然可以访问之前保存的向量数据。
+
+##### Collection
+
+Collection 可以理解为数据库中的一个逻辑集合，类似关系型数据库中的一张表。
+
+##### upsert
+
+```
+self.collection.upsert(...)
+```
+
+upsert 表示：
+
+- ID 不存在：插入。
+
+- ID 已存在：更新对应记录。
+
+它适合做重复索引时的数据更新。不过要注意：如果文档重新切分后 Chunk ID 发生变化，旧 Chunk 不会自动消失，需要额外删除。
+
+##### Cosine
+
+```
+metadata={"hnsw:space": "cosine"}
+```
+
+这里设置向量索引使用 Cosine Distance。
+
+注意 ChromaDB 返回的 distances 是距离值，不是相似度分数；对于 cosine distance，通常越小表示越相似。

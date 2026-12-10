@@ -27,14 +27,16 @@ def get_model():
     return _model
 
 
-def embed_documents(texts):
+def embed_documents(chunks):
     """
     Convert multiple document chunks into embeddings
     """
-    if not texts:
+    if not chunks:
         return []
 
     model = get_model()
+
+    texts = [chunk.content for chunk in chunks]
 
     embeddings = model.encode(
         texts,

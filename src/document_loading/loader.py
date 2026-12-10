@@ -8,6 +8,7 @@ import pdfplumber
 
 from .detector import FileType, FileTypeDectecot
 from .exceptions import UnsupportedFileTypeError
+from .document import Document
 
 
 def load_txt(file_path):
@@ -58,4 +59,14 @@ def load_document(file_path):
         raise UnsupportedFileTypeError(f"Unsupported file type: {file_type}.")
 
     # Execute loader and pass file path
-    return loader(file_path)
+    file_content = loader(file_path)
+
+    document = Document(
+        content = file_content,
+        metadata = {
+            "source": file_path,
+            "file_type": file_type.value,
+        }
+    )
+
+    return document

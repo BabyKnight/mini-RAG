@@ -3,6 +3,8 @@ chunker.py
 Split the document into several chunks by chunking ruls
 """
 import tiktoken
+from copy import deepcopy
+from document_loading.document import Document
 
 # Can be placed in a unified configuration file
 CONFIG_CHUNK_RULE = "SIZE"
@@ -185,7 +187,7 @@ CHUNK_RULE_MAP = {
 }
 
 
-def split_into_chunks(documents, chunking_rule="RECURSIVE_CHAR"):
+def split_into_chunks(document, chunking_rule="RECURSIVE_CHAR"):
     """
     Split the document content into chunks according to the chunking rule
     """
@@ -197,4 +199,26 @@ def split_into_chunks(documents, chunking_rule="RECURSIVE_CHAR"):
     # get the callable chunker
     chunker = CHUNK_RULE_MAP.get(chunking_rule)
 
-    return chunker(documents)
+    all_chunks = []
+
+    # add additional steps to add metadata in return chunks
+    # 1. extract each content and call the original chunker
+    contents = chunker(document.content)
+
+    # 2. convert each chunk string into a Document with original metadata
+    for content in contents:
+
+        if not content.strip():
+            continue
+
+        metadata = deepcopy(document.metadata)
+        metadata["chunk_index"] = len(all_chunks)
+
+        all_chunks.append(
+            Document(
+                content=content,
+                metadata=metadata
+            )
+        )
+
+    return all_chunks
