@@ -4,3 +4,4 @@ pdfplumber
 python-dotenv
 python-magic
 sentence_transformers
+tiktoken

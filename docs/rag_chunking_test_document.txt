@@ -1,0 +1,80 @@
+RAG Chunking Test Document
+===========================
+
+Document purpose
+----------------
+This document is designed for testing document chunking strategies in a Retrieval-Augmented Generation (RAG) pipeline. It contains headings, short and long paragraphs, lists, numbers, punctuation, and repeated concepts. Use it to compare fixed-size, token-based, sentence-based, paragraph-based, and recursive chunking.
+
+1. What is Retrieval-Augmented Generation?
+------------------------------------------
+Retrieval-Augmented Generation, commonly abbreviated as RAG, is an architecture that combines information retrieval with text generation. Instead of relying only on the knowledge stored in a language model's parameters, a RAG application retrieves relevant information from an external knowledge source and provides that information to the model as context.
+
+A typical RAG workflow has two major phases. During indexing, source documents are loaded, cleaned, divided into smaller chunks, converted into vector embeddings, and stored in a vector database. During retrieval, a user query is converted into an embedding, similar chunks are searched for, and the most relevant results are passed to a language model to generate an answer.
+
+2. Why chunking matters
+-----------------------
+Chunking divides a large document into smaller, manageable pieces. A chunk should contain enough context to preserve meaning, but it should not be so large that retrieval becomes imprecise or the model's context window is wasted.
+
+If chunks are too small, important context may be separated. A sentence such as "This policy applies to all remote employees" may be retrieved without the preceding paragraph that explains which policy is being discussed. If chunks are too large, a search result may contain several unrelated topics, making it harder to identify the exact evidence needed to answer a question.
+
+There is no universally optimal chunk size. The best choice depends on the document type, embedding model, retrieval method, and language model. It should be evaluated using representative queries rather than selected only by intuition.
+
+3. Common chunking strategies
+-----------------------------
+Fixed-size chunking splits text after a configured number of characters. It is simple and fast, but it may cut a sentence or paragraph in the middle.
+
+Token-based chunking uses a tokenizer to split text according to a target number of tokens. This is useful when the embedding model or language model has a token limit. Different models may use different tokenization rules, so token counts are model-dependent.
+
+Sentence-based chunking groups complete sentences together until the next sentence would exceed a configured size. It can preserve grammatical boundaries, although sentence detection can be difficult for abbreviations, decimal numbers, and languages without explicit sentence punctuation.
+
+Paragraph-based chunking treats each paragraph as a basic unit. It preserves the author's structure, but a very long paragraph may still need to be split.
+
+Recursive chunking attempts to split text using a hierarchy of separators. For example, it may try headings first, then paragraphs, then sentences, and finally individual characters. This approach is useful when a document contains a mixture of short and long sections.
+
+Semantic chunking uses meaning or embedding similarity to decide where one chunk should end and another should begin. It can preserve topic boundaries, but it is usually more computationally expensive than simple separator-based methods.
+
+4. Chunk overlap
+----------------
+Chunk overlap repeats a small portion of the previous chunk at the beginning of the next one. For example, a chunk size of 500 tokens with an overlap of 50 tokens means that adjacent chunks share 50 tokens.
+
+Overlap can reduce the chance that a fact is lost when a sentence or explanation crosses a chunk boundary. However, excessive overlap creates duplicated content, increases storage requirements, and may cause retrieval to return near-duplicate results.
+
+5. Example knowledge base
+------------------------
+Product: Atlas Desk
+Category: Office furniture
+Warranty: Five years
+Assembly time: Approximately 35 minutes
+Maximum load: 120 kilograms
+
+The Atlas Desk is designed for home offices and small business workspaces. Its height is fixed at 74 centimeters, and the desktop measures 140 centimeters by 70 centimeters. The frame is made of powder-coated steel. The desktop is made from engineered wood with a scratch-resistant laminate surface.
+
+Product: Nova Lamp
+Category: Lighting
+Warranty: Two years
+Power: 12 watts
+Color temperature: 3000 Kelvin
+
+The Nova Lamp provides warm white light for reading and general desk work. It includes a touch-sensitive control with three brightness levels. The lamp remembers the last brightness setting after power is disconnected. It is not designed for outdoor use.
+
+6. Operational notes
+--------------------
+A production indexing pipeline should preserve useful metadata alongside every chunk. Common metadata fields include the source file name, document identifier, page number, heading path, chunk index, and creation timestamp.
+
+For PDF files, page boundaries can be useful metadata even when the text is chunked across pages. Tables, headers, footers, and multi-column layouts may require special handling because extracted text does not always follow the visual reading order.
+
+For HTML and Markdown files, headings and structural elements can provide reliable splitting boundaries. For source code, splitting by functions, classes, or syntax-tree nodes is often more useful than splitting by arbitrary character counts.
+
+7. Test questions
+-----------------
+1. What are the two major phases of a typical RAG workflow?
+2. What can happen when chunks are too small?
+3. Why might token-based chunking be preferable to character-based chunking?
+4. What is the purpose of chunk overlap?
+5. What are the warranty periods for the Atlas Desk and Nova Lamp?
+6. Which metadata fields can help trace a chunk back to its source?
+7. Why can PDF extraction require special handling?
+
+End of document
+---------------
+This is the end of the sample document. A chunking implementation can use this marker to verify that the final portion of the source was not accidentally dropped.

@@ -120,9 +120,9 @@ LOADERS = {
 
 | 方案 | 描述 | 优缺点|  状态 |
 | :--- | :--- | :---  | :---: |
-|  **固定长度切分（Fixed-size chunking）**| 按字符 /token 数量切，常带上重叠（overlap） | - 优点：最简单、稳定<br> - 缺点：容易把句子、语义单元拦腰切断<br> - 适合：原型、快速上线 | 🚧 |
-|  **按分隔符切分（Delimiter-based）**| 按换行、空行、标题标记 `#`、段落、句号等分割 | - 例如：`\n\n`、`###`、`。`<br> - 优点：尽量保留段落结构<br> - 缺点：文档格式乱的时候不稳定 | 🚧 |
-|  **递归切分（Recursive character splitting，LangChain 常用）**| 按优先级依次尝试分隔符（先段落，再换行，再句子），直到块大小满足上限 | - 优点：兼顾结构 + 最大块长，是工程里很常用的折中方案 | ⏳ |
+|  **固定长度切分（Fixed-size chunking）**| 按字符 /token 数量切，常带上重叠（overlap） | - 优点：最简单、稳定<br> - 缺点：容易把句子、语义单元拦腰切断<br> - 适合：原型、快速上线 | ✅ |
+|  **按分隔符切分（Delimiter-based）**| 按换行、空行、标题标记 `#`、段落、句号等分割 | - 例如：`\n\n`、`###`、`。`<br> - 优点：尽量保留段落结构<br> - 缺点：文档格式乱的时候不稳定 | ✅ |
+|  **递归切分（Recursive character splitting，LangChain 常用）**| 按优先级依次尝试分隔符（先段落，再换行，再句子），直到块大小满足上限 | - 优点：兼顾结构 + 最大块长，是工程里很常用的折中方案 | ✅ |
 |  **语义切分（Semantic chunking）**| 用 embedding 计算相邻片段相似度，语义变化大的地方切开 | - 优点：语义连贯性最好<br> - 缺点：开销更高，速度慢 | ⏳ |
 |  **基于文档结构切分（Structure-aware chunking）**| 利用 PDF / Markdown / HTML 的原生结构：标题、章节、表格、列表 | - 例如：一个二级标题下属内容作为一个 chunk <br> - 优点：最贴合人类阅读逻辑<br> - 前提：解析器能正确识别标题层级 | ⏳ |
 |  **基于 LLM 切分（LLM-based chunking）**| 交给大模型判断在哪里切，输出分段结果 | - 优点：理解上下文<br> - 缺点：成本高、有延迟、有不确定性 | ⏳ |
@@ -143,12 +143,15 @@ LOADERS = {
 
 通过定义不同规则的分片方和实际不同chunker的实现mapping关系，规则和灵活配置，统一对外接口``split_into_chunks(document, chunking_rule)``
 
+默认使用*递归切分（Recursive character splitting，LangChain 常用）*``"RECURSIVE_CHAR": chunk_by_recursive_character_splitting``
+
 ```
 CHUNK_RULE_MAP = {
-    "SIZE": chunk_by_fixed_size,
+    "CHAR_SIZE": chunk_by_char,
+    "TOKEN_SIZE": chunk_by_token,
     "PARAGRAPH": chunk_by_paragraph,
     "DELIMITER-BASED": dummy_chunker,
-    "RECURSIVE_CHAR": dummy_chunker,
+    "RECURSIVE_CHAR": chunk_by_recursive_character_splitting,
     "SEMANTIC": dummy_chunker,
     "STRUCTURE-AWARE": dummy_chunker,
     "LLM-BASED": dummy_chunker,
@@ -158,3 +161,22 @@ CHUNK_RULE_MAP = {
 
 > [!TIP]
 > 目前预留了以上提到的不同的切片方法，未实现部分暂时放置dummy chunker
+
+#### 3. 递归切分（Recursive character splitting) 的实现
+
+核心思想：按照一组优先级从高到低的分隔符（Separators）尝试切分文本。如果切分出来的片段仍然太大，就继续使用优先级更低的分隔符递归切分，直到满足 Chunk Size 要求。
+
+- 1. Split：把长文本拆成较小的片段。
+
+- 2. Merge：把较小的片段重新组合，尽量填满 Chunk Size，同时保留 Overlap。
+
+#### 4. Chunk Size 和Overlap 的设置
+
+预留Chunk Size 和Overlap 大小的设置，可配置，方便后续测试比较来优化这个参数
+
+```
+CONFIG_CHUNK_CHAR_SIZE = 1000
+CONFIG_CHUNK_CHAR_OVERLAP = 200
+CONFIG_CHUNK_TOKEN_SIZE = 512
+CONFIG_CHUNK_TOKEN_OVERLAP = 50
+```
