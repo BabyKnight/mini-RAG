@@ -11,7 +11,7 @@ from document_loading.loader import load_document
 from chunking.chunker import split_into_chunks
 from embedding.embedder import embed_documents
 from indexing.indexer import Indexer 
-from indexing.vector_store import ChromaStore
+from vector_store.chroma_store import ChromaStore
 
 def start_indexing_pipeline(file=None):
     """

@@ -391,7 +391,7 @@ User Query 其实就是最简单的获取用户输入，本次先实现从CLI获
 
 #### Query 清晰处理
 
-> [!IMPORTANT]
+> [!NOTE]
 > 一般来说，*不需要对用户输入的 Query 做复杂的清洗，尤其不要随意删除空格和标点符号。*
 
 目前使用的是`sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2`， 它本身能够处理自然语言中的空格、标点和正常的中英文文本。

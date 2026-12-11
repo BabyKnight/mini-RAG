@@ -3,7 +3,7 @@ indexer.py
 Index and store vector into the vector database
 """
 import uuid
-from .base import BaseVectorStore
+from vector_store.base import BaseVectorStore
 
 
 class Indexer:
