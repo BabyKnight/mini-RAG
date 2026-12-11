@@ -14,9 +14,11 @@ from query_processing.query_processor import process_query
 from embedding.embedder import embed_query
 from retrieval.retriever import Retriever
 from vector_store.chroma_store import ChromaStore
+from reranking.reranker import rerank
 
 
 CONFIG_RETRIEVAL_TOP_K = 5
+CONFIG_RERANKING_TOP_N = 5
 
 
 def start_retrieval_pipeline(query=None):
@@ -37,9 +39,13 @@ def start_retrieval_pipeline(query=None):
     reteiever = Retriever(vector_store)
 
     search_result = reteiever.search(query_embedding, CONFIG_RETRIEVAL_TOP_K)
-    print(search_result)
 
 	# Step 4. Reranking
+    ranked_results = rerank(
+        query=query,
+        results=search_result,
+        top_n=CONFIG_RERANKING_TOP_N
+    )
 
 	# Step 5. Prompt Construction
 
