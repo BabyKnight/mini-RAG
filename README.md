@@ -41,7 +41,7 @@
 
 - User Query（用户问题）
 
-- Query Processing & Embedding
+- Query Processing & Embedding (问题处理和向量化)
 
 - Retrieval（检索）
 
@@ -199,11 +199,11 @@ CONFIG_CHUNK_TOKEN_OVERLAP = 50
 
 常见的选择：
 
-| 模型 | 特点 |
-|  --- |  --- |
-| paraphrase-multilingual-MiniLM-L12-v2 | 多语言、轻量，适合入门 |
-| BAAI/bge-small-zh-v1.5 | 中文语义检索 |
-| BAAI/bge-m3 | 多语言，支持多种检索方式 |
+| 模型 | 特点 | 状态 |
+|  --- |  --- | :---: |
+| paraphrase-multilingual-MiniLM-L12-v2 | 多语言、轻量，适合入门 | ✅ |
+| BAAI/bge-small-zh-v1.5 | 中文语义检索 | ⏳ |
+| BAAI/bge-m3 | 多语言，支持多种检索方式 | ⏳ |
 
 #### Embedding Model的选择
 
@@ -372,3 +372,39 @@ metadata={"hnsw:space": "cosine"}
 这里设置向量索引使用 Cosine Distance。
 
 注意 ChromaDB 返回的 distances 是距离值，不是相似度分数；对于 cosine distance，通常越小表示越相似。
+
+### User Query
+
+User Query 其实就是最简单的获取用户输入，本次先实现从CLI获取query.
+
+```
+-r How does RAG system work?
+```
+
+以`-r`作为Retrieval mode, 后面接的所有字符作为query的内容。
+
+> [!IMPORTANT]
+> 为了方便，v1基础版区分开了indexing 和retrieval的工作流， 以-i 和-r来实现不同的入口。
+> v1后期或者v2的时候会把入口合并，并实现无限次indexing和retrieval循环。
+
+### Query Processing & Embedding （问题处理和向量化）
+
+#### Query 清晰处理
+
+> [!IMPORTANT]
+> 一般来说，*不需要对用户输入的 Query 做复杂的清洗，尤其不要随意删除空格和标点符号。*
+
+目前使用的是`sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2`， 它本身能够处理自然语言中的空格、标点和正常的中英文文本。
+
+#### 目前v1中的实现
+
+只做最基本的处理，*把所有连续的空白（多个空格、换行、制表符等）统一压缩成一个空格*。
+
+#### Query embedding
+
+直接调用embedding模块下的embed_query方法对query向量化处理
+
+#### Query embedding 模型
+
+保持和文本embedding时一样的模型`sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2`
+
