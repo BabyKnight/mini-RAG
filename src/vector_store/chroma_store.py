@@ -35,10 +35,15 @@ class ChromaStore(BaseVectorStore):
             metadatas=metadatas
         )
 
-    def query(self, query_embedding, top_k=5):
+    def search(self, query_embedding, top_k=5):
         return self.collection.query(
-            query_embedding=[query_embedding],
-            n_results=top_k
+            query_embeddings=[query_embedding],
+            n_results=top_k,
+            include=[
+            "documents",
+            "metadatas",
+            "distances"
+            ]
         )
 
     def delete(self, ids):

@@ -13,7 +13,7 @@ class BaseVectorStore(ABC):
 
 
     @abstractmethod
-    def query(self, query_embedding, top_k=5):
+    def search(self, query_embedding, top_k=5):
         pass
 
 

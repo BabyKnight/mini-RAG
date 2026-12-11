@@ -408,3 +408,36 @@ User Query 其实就是最简单的获取用户输入，本次先实现从CLI获
 
 保持和文本embedding时一样的模型`sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2`
 
+### Retrieval（检索）
+
+Retrieval 的核心原理就是：
+
+将用户问题转换成向量，然后与 Vector Store 中保存的 Chunk Embeddings 进行相似度搜索，找出最相关的内容。
+
+#### Retrieval核心步骤 - *Vector Similarity Search*
+
+需要把 Query Embedding 传给 ChromaDB：
+
+```
+results = collection.query(
+    query_embeddings=[query_embedding],
+    n_results=5
+)
+```
+
+ChromaDB 会在已有的 Chunk Embeddings 中搜索相似向量，并返回 Top 5 结果。
+
+#### 相似度搜索常见的算法
+
+| 算法 | 原理 |
+| :--- | :--- |
+| Cosine Similarity | 比较两个向量的方向 |
+| Euclidean Distance | 计算两个向量之间的欧氏距离 |
+| Dot Product | 计算两个向量的点积 |
+
+在前面ChromaDB Collection设置的时候，我们使用了
+```
+metadata={"hnsw:space": "cosine"}
+```
+
+因此当前使用的是 Cosine Distance。 ***对于 Cosine Distance，通常距离越小，表示向量越相似。***

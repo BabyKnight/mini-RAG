@@ -12,6 +12,11 @@ The main workflow for the retrieval pipeline
 """
 from query_processing.query_processor import process_query
 from embedding.embedder import embed_query
+from retrieval.retriever import Retriever
+from vector_store.chroma_store import ChromaStore
+
+
+CONFIG_RETRIEVAL_TOP_K = 5
 
 
 def start_retrieval_pipeline(query=None):
@@ -28,6 +33,11 @@ def start_retrieval_pipeline(query=None):
     query_embedding = embed_query(query)
 
 	# Step 3. Retrieval
+    vector_store = ChromaStore()
+    reteiever = Retriever(vector_store)
+
+    search_result = reteiever.search(query_embedding, CONFIG_RETRIEVAL_TOP_K)
+    print(search_result)
 
 	# Step 4. Reranking
 
