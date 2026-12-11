@@ -441,3 +441,76 @@ metadata={"hnsw:space": "cosine"}
 ```
 
 因此当前使用的是 Cosine Distance。 ***对于 Cosine Distance，通常距离越小，表示向量越相似。***
+
+#### top_k 为什么现在设置成5呢？
+
+| Top-K | 优点 | 缺点 |
+| --- | --- | --- |
+| 3 | Context 少，成本低 | 可能遗漏重要信息 |
+| 5 | 比较适合作为初始实验值 | 可能不够全面 |
+| 10 | 覆盖面更广 | 可能引入噪声，增加 LLM 输入成本 |
+| 20 | 适合某些需要广泛召回的场景 | Context 可能过长 |
+
+> [!NOTE]
+> 目前先使用 5，但把它设计成可配置参数，而不是硬编码。
+> `CONFIG_RETRIEVAL_TOP_K = 5`,之后可以通过对比再设置成合适的值。
+> 当然Retriever的search 方法也可以直接接受top_k的值。
+
+***后续再考虑Similarity Threshold***
+
+### Reranking（重新排序）
+
+***Reranking 不是必须的。***
+
+#### 什么是Reranking？
+
+Reranking（重排序）是基础 Vector Retrieval 之后非常常见的一个优化步骤。
+
+Reranking 解决的问题是：
+
+> Vector Search 找到的 Chunk 不一定按照真正的相关程度排列。Reranker 会对初步检索出来的候选
+> Chunk 重新评分和排序，让更符合用户问题的内容排在前面。
+
+#### 为什么需要Reranking ？
+
+假设用户的问题是：
+
+``How does Python handle multithreading?``
+
+Retriever 使用 Embedding + Cosine Similarity，检索出 5 个 Chunk：
+
+| 初始排名 | Chunk 内容 | Vector Search Distance |
+| :--- | :--- | :--- |
+| 1 | Python supports multithreading through the threading module. | 0.18 |
+| 2 | Python has a Global Interpreter Lock (GIL). | 0.22 |
+| 3 | Python multiprocessing allows parallel execution. | 0.25 |
+| 4 | Python threads are useful for I/O-bound operations. | 0.29 |
+| 5 | Python supports object-oriented programming. | 0.31 |
+
+这里有个问题：
+
+Vector Search 主要根据 Embedding 向量的相似程度判断相关性，但它不一定能准确判断某个 Chunk 是否真正回答了用户的问题。
+
+例如，第三个 Chunk 讲的是 Multiprocessing，虽然和 Multithreading 有一定关联，但并不是最直接的答案。
+
+Reranking 可以进一步判断 Query 和每个 Chunk 的实际相关程度，重新排序。
+
+#### Reranking 的原理是什么？
+
+常见的 Reranker 使用 **Cross-Encoder（交叉编码器）**模型。
+
+之前使用的 Embedding Model 和 Reranker 有一个重要区别:
+
+- ***Bi-Encoder***：分别编码 Query 和 Document，适合大规模快速搜索。
+
+- ***Cross-Encoder***：同时输入 Query 和 Document，让模型综合分析两者之间的关系，通常能提供更精细的相关性判断，但计算成本更高。
+
+Reranker 会对每一个候选 Chunk 分别计算分数，然后按照分数从高到低排序。
+
+#### 怎么实现Reranking ？
+
+我们直接使用Hugging Face 上的 Cross-Encoder 模型：``BAAI/bge-reranker-v2-m3``
+
+只需要安装依赖: ``sentence-transformers`` (实际上这个包我们前面embedding 模型的时候就已经安装过了)
+
+
