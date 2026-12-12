@@ -20,3 +20,12 @@ class Retriever:
             query_embedding=query_embedding,
             top_k=top_k
         )
+
+def build_context(results):
+    """
+    build context based on retrieval result / reranking result
+    """
+
+    context = "\n\n".join(result["content"] for result in results)
+
+    return context

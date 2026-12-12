@@ -12,9 +12,10 @@ The main workflow for the retrieval pipeline
 """
 from query_processing.query_processor import process_query
 from embedding.embedder import embed_query
-from retrieval.retriever import Retriever
+from retrieval.retriever import Retriever, build_context
 from vector_store.chroma_store import ChromaStore
 from reranking.reranker import rerank
+from prompt.prompt_builder import build_prompt
 
 
 CONFIG_RETRIEVAL_TOP_K = 5
@@ -47,7 +48,12 @@ def start_retrieval_pipeline(query=None):
         top_n=CONFIG_RERANKING_TOP_N
     )
 
+    # Step 4.1 Build context
+    # remove other fields but only keep "content" in retrieval result / reranking result
+    context = build_context(ranked_results)
+
 	# Step 5. Prompt Construction
+    prompt = build_prompt(query=query, context=context)
 
 	# Step 6. LLM Generation
 

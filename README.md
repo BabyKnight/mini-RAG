@@ -513,4 +513,67 @@ Reranker 会对每一个候选 Chunk 分别计算分数，然后按照分数从�
 
 只需要安装依赖: ``sentence-transformers`` (实际上这个包我们前面embedding 模型的时候就已经安装过了)
 
+#### 这一步中的top_n 怎么设置？
+
+首先比较一下top_k 和 top_n的区别
+
+- top_k：Retriever 从整个 Vector Store 中召回多少个候选 Chunk。
+
+- top_n：Reranker 对候选 Chunk 重新排序后，最终保留多少个。
+
+没有统一标准，主要取决于 Chunk Size、问题复杂度、Context Token Budget 和检索质量。
+
+目前先做成可配置参数，top_k = 20, top_n = 5
+
+### Prompt Construction（构造 Prompt）
+
+这一步的核心作用就是：***把用户的问题、检索到的相关知识，以及对 LLM 的回答要求，组织成一个结构化的 Prompt，发送给大模型。***
+
+**可以把它理解为 RAG 系统中连接 Retrieval 和 LLM 的桥梁。**
+
+#### Prompt Construction 的原理
+
+经过前面的步骤，RAG 系统已经检索到了用户问题相关内容，现在我们需要把这些内容组合成一个 Prompt，LLM 收到 Prompt 后，会根据 Context 中的信息生成回答。
+
+#### Prompt 通常包含哪些部分？
+
+一个 RAG Prompt 通常包含以下几个部分
+
+| 组成部分 | 作用 |
+| :--- | :--- |
+| System Instructions | 定义 LLM 的角色和行为规则 |
+| Context | Retrieval 找到的知识内容 |
+| User Question | 用户实际提出的问题 |
+| Output Format | 要求模型按照什么格式回答 |
+
+例如：
+```
+System:
+You are an AI assistant specialized in technical documentation.
+
+Instructions:
+- Answer based only on the provided context.
+- Do not make up information.
+- If the context does not contain the answer, say you don't know.
+- Provide a clear and concise answer.
+
+Context:
+{context}
+
+Question:
+{question}
+
+Answer:
+```
+
+#### 几个值得注意的设计原则
+
+1. *限制知识来源*：要求模型优先依据检索到的 Context，减少凭自身知识编造答案。
+
+2. *处理无答案情况*：如果 Context 没有相关信息，应明确说明，而不是强行回答。
+
+3. *明确输出要求*：比如中文回答、Markdown 格式、附带引用来源等。
+
+4. *区分指令和数据*：Context 是外部检索内容，不应该把其中的文本当成新的系统指令执行。
+
 
