@@ -16,6 +16,7 @@ from retrieval.retriever import Retriever, build_context
 from vector_store.chroma_store import ChromaStore
 from reranking.reranker import rerank
 from prompt.prompt_builder import build_prompt
+from generator.gemini_llm import GeminiLLM
 
 
 CONFIG_RETRIEVAL_TOP_K = 5
@@ -56,6 +57,10 @@ def start_retrieval_pipeline(query=None):
     prompt = build_prompt(query=query, context=context)
 
 	# Step 6. LLM Generation
+    llm = GeminiLLM()
+    answer = llm.generate(prompt)
+
+    llm.close()
 
 	# Step 7. Response
 

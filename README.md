@@ -576,4 +576,59 @@ Answer:
 
 4. *区分指令和数据*：Context 是外部检索内容，不应该把其中的文本当成新的系统指令执行。
 
+### LLM Generation（生成答案）
+
+RAG 系统中最后一个核心步骤。它负责把 Prompt 发送给大语言模型（LLM），让模型根据 Prompt 中的指令、检索到的 Context 和用户问题，生成最终答案。
+
+#### LLM Generation 的原理是什么？
+
+首先：LLM 本质上是一个根据已有 Token 预测下一个 Token 的模型。
+
+假设我们给模型输入：
+
+```
+Question:
+What is Linux?
+
+Answer:
+```
+
+模型会根据已经输入的内容，预测下一个 Token。
+
+实际上模型不是简单地从词典中选择一个单词，而是通过 Transformer 网络计算下一个 Token 的概率分布，再根据解码策略选择 Token。
+
+例如：
+
+| Candidate Token | Probability |
+| :--- | :--- |
+| Linux | 0.65 |
+| It | 0.20 |
+| The | 0.10 |
+| Other | 0.05 |
+
+模型会根据这些概率和生成策略选择下一个 Token。
+
+#### 涉及的几个重要概念：
+
+- Tokenization：把输入文本转换为 Token ID。
+
+- Transformer：模型的核心网络架构，通过 Attention 等机制处理上下文。
+
+- Next Token Prediction：预测下一个 Token。
+
+- Decoding：根据概率分布选择下一个 Token。
+
+- Stopping Criteria：决定什么时候停止生成。
+
+#### 如何实现 LLM Generation？
+
+这里有两种常见方案：
+
+| 方案 | 原理 | 使用场景 |
+| :--- | :--- | :--- |
+| Cloud API | 通过 HTTP API 调用云端模型 | 开发简单，不需要自己部署模型 |
+| Local LLM | 在本地机器运行模型 | 数据本地化、学习模型部署 |
+
+
+
 
