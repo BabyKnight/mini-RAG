@@ -50,7 +50,27 @@ def main():
         start_retrieval_pipeline(query)
     # Currently, not support default mode without specify -i or -r
     else:
-        parser.error("Please select exactly one mode by -i / --indexing or -r / --retrieval")
+        # running 2 pipeline in the same process
+        while True:
+            try:
+                line = input("> ")
+                # exit when input 'exit'
+                if line.strip() == "exit":
+                    break
+            # exit when input ctrl + D
+            except EOFError:
+                break
+
+            # match -i to launch in indexing pipeline
+            if line.strip().startswith("-i"):
+                filename = line.strip()[3:]
+                start_indexing_pipeline(filename)
+            else:
+                # else, running retrieval pipeline
+                query = line.strip()
+                start_retrieval_pipeline(query)
+
+    print("Goodbye!")
 
 
 if __name__ == "__main__":
